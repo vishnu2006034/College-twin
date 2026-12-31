@@ -37,3 +37,7 @@ This is Chromium coverage. Physical room approval and presentation-machine accep
 Set `$env:M5_GRAPHICS = '1'` before the browser check on a WebGL2 machine. The check waits for the 3D labels, drags the campus in standard mode and then with Low graphics enabled, and completes the planner flow. Low graphics disables shadows and caps the pixel ratio at 1. Standard remains the default.
 
 In local headless Chrome the median interval between successive mouse moves followed by animation-frame callbacks was 20.9 ms standard and 20.8 ms low. Maxima were 48.6 and 34.7 ms respectively. Each mode used 12 intervals after warmup. This small sample includes automation overhead and does not establish a speedup or measure GPU frame delivery. Rehearse on the actual presentation laptop.
+
+## Silent backup walkthrough
+
+Set `$env:M5_VIDEO = '1'` before running the browser check. Chrome captures six captioned views of the disposable planner workflow and checks that the WebM plays through before saving it to `.tmp/m5-walkthrough.webm`. Run from the repository root using the setup above. The file is a sequence of screenshots, excludes sign-in and contains synthetic data only. Copy the generated file to your presentation device for offline playback. Clear the option with `Remove-Item Env:M5_VIDEO` to return to the faster check.

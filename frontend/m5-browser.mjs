@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 
 const { chromium } = createRequire(import.meta.url)('playwright-core')
@@ -13,6 +14,13 @@ try {
   const page = await browser.newPage()
   page.setDefaultTimeout(10000)
   const errors = []
+  const frames = []
+  async function capture(locator, title) {
+    if (process.env.M5_VIDEO !== '1') return
+    await locator.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}))
+    await page.waitForTimeout(500)
+    frames.push({title, image: (await page.screenshot()).toString('base64')})
+  }
   let expectExpired = false
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => {
@@ -65,10 +73,13 @@ try {
     }
     await field('Find a building or room').fill('F1')
     await button(/^F1 · Classroom.*IT .*ECE/).click()
+    await capture(page.locator('.scene-viewport'), 'Select classroom F1 in the campus directory')
     await fillTime('Cutoff time', '00:00')
     await button('Create dated snapshot').click()
     await page.getByRole('cell', {name: 'room overlap', exact: true}).first().waitFor()
     await page.getByText(/conflict-free planning snapshot/).waitFor()
+    await capture(page.getByRole('cell', {name: 'room overlap', exact: true}).first(),
+      '5 January   /   An overlap blocks planning on this date')
     assert.equal(await button('Simulate closure').count(), 0)
     const ist = hours => new Date(Date.parse(start) + (168 + 5.5 + hours) * 3600000).toISOString().slice(0,16)
     await fillTime('Synthetic date', ist(0).slice(0,10))
@@ -77,18 +88,23 @@ try {
     assert.equal(await field('Room to close').inputValue(), room)
     await fillTime('Closure start', ist(0))
     await fillTime('Closure end', ist(1))
+    await capture(button('Simulate closure'), '12 January   /   Close the same room on a conflict-free date')
     await button('Simulate closure').click()
     await page.getByRole('region', {name: 'Stage comparison'}).waitFor()
     const rows = page.getByRole('region', {name: 'Affected session assignments'}).locator('tbody tr')
     await rows.first().waitFor()
     assert.equal(await rows.count(), 1)
     for (const row of await rows.all()) assert.match(await row.innerText(), /reassigned/)
+    await capture(page.getByRole('region', {name: 'Stage comparison'}), 'Compare the baseline, disruption and reassignment')
     const course = field('Course offering')
     for (const [kind, message] of [['classroom', /estimated probability/], ['lab', /Insufficient history/]]) {
       const option = course.locator('option').filter({hasText: kind}).first()
       await course.selectOption(await option.getAttribute('value'))
       await button('Calculate attendance risk').click()
       await page.getByText(message).first().waitFor()
+      await capture(page.getByText(message).first(), kind === 'lab'
+        ? 'Weekly lab   /   Insufficient history suppresses the score'
+        : 'Attendance forecast   /   Independent of the room closure')
     }
     assert.equal(await page.getByText(/estimated probability/).count(), 0)
     const snapshot = await page.locator('p').filter({hasText: /Saved snapshot /}).locator('code').innerText()
@@ -144,6 +160,57 @@ try {
     assert.equal(await page.getByRole('region', {name: 'Stage comparison'}).count(), 0)
     console.log('PASS viewer retrieval, network retry and session loss')
     assert.deepEqual(errors, [])
+    if (frames.length) {
+      const recorder = await browser.newPage()
+      const data = await recorder.evaluate(async slides => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 1280
+        canvas.height = 800
+        const ctx = canvas.getContext('2d')
+        const stream = canvas.captureStream(10)
+        const encoder = new MediaRecorder(stream, {mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 4000000})
+        const chunks = []
+        encoder.ondataavailable = e => chunks.push(e.data)
+        const stopped = new Promise(resolve => { encoder.onstop = resolve })
+        for (const [index, slide] of slides.entries()) {
+          const image = new Image()
+          image.src = 'data:image/png;base64,' + slide.image
+          await image.decode()
+          if (!index) encoder.start()
+          ctx.fillStyle = '#173d32'
+          ctx.fillRect(0, 0, 1280, 800)
+          ctx.fillStyle = '#fff'
+          ctx.font = 'bold 25px Arial'
+          ctx.fillText(slide.title, 28, 49)
+          ctx.font = '16px Arial'
+          ctx.fillText('SYNTHETIC TEST   /   ' + (index + 1) + ' OF ' + slides.length, 1050, 48)
+          ctx.drawImage(image, 0, 80)
+          for (let tick = 1; tick <= 35; tick++) {
+            ctx.fillStyle = '#98d4ac'
+            ctx.fillRect(0, 76, 1280 * tick / 35, 4)
+            await new Promise(resolve => setTimeout(resolve, 100))
+          }
+        }
+        encoder.stop()
+        await stopped
+        stream.getTracks().forEach(track => track.stop())
+        const blob = new Blob(chunks, {type: 'video/webm'})
+        const video = document.createElement('video')
+        video.muted = true
+        video.src = URL.createObjectURL(blob)
+        video.playbackRate = 4
+        const ended = new Promise((resolve, reject) => { video.onended = resolve; video.onerror = reject })
+        await video.play()
+        await ended
+        if (video.currentTime < 20 || video.videoWidth !== 1280) throw Error('Incomplete playback')
+        const reader = new FileReader()
+        const encoded = new Promise(resolve => { reader.onload = () => resolve(reader.result) })
+        reader.readAsDataURL(blob)
+        return encoded
+      }, frames)
+      await writeFile('../.tmp/m5-walkthrough.webm', Buffer.from(data.split(',')[1], 'base64'))
+      console.log('PASS backup video playback')
+    }
     console.log('PASS mapped room, overlap, clean planning date, reassignment, forecast and sparse history')
   } catch (error) {
     console.error(errors, await page.getByRole('alert').allTextContents())
