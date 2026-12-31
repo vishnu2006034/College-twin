@@ -134,11 +134,11 @@ The original baseline reserves weeks 1–3 for design and foundation. The table 
 
 - [ ] **E1 · A/B:** [Planner browser flow passed](m5-browser.md) with a disposable link. Login → campus room → conflict → clean midnight planning snapshot → closure → comparison → attendance risk. Repeat with approved demo links.
 - [x] **E2 · A:** [Chrome checks passed](m5-browser.md) for keyboard navigation, narrow-screen layout, search, floor changes, loading/empty/error states and WebGL fallback.
-- [ ] **E3 · B:** Check viewer/planner permissions, origin/CSRF protection, session expiry, invalid inputs and dataset/model mismatches.
-- [ ] **E4 · All:** Run the required frontend, backend, PostgreSQL integration and end-to-end checks; save outputs tied to the tested revision.
+- [x] **E3 · B:** [Local checks passed](m5-verification.md) for viewer/planner permissions, origin/CSRF protection, session expiry, invalid inputs and dataset/model mismatches.
+- [x] **E4 · All:** [Full local regression passed on 731401d](m5-verification.md).
 - [x] **E5 · B/C:** Snapshot performance measured and recorded in [m2-performance.md](m2-performance.md); scenario timing recorded in [m3-performance.md](m3-performance.md). [Prediction timing](m5-prediction-timing.md) measured on the default synthetic edition. In-process API timing excludes network/browser rendering and true cold starts.
-- [ ] **E6 · A:** Measure campus interaction smoothness on the presentation laptop and reduce rendering cost if necessary.
-- [ ] **E7 · All:** Freeze a known-working demo edition and revision; rehearse database restore/startup and test a presentation backup video.
+- [ ] **E6 · A:** [Local orbit check and Low graphics mode](m5-browser.md) verified. Presentation laptop rehearsal remains open.
+- [ ] **E7 · All:** [Candidate edition and restore](m5-restore.md) verified. [Revision 731401d and backup playback](m5-verification.md) passed locally. Final mapped demo selection needs team approval.
 
 **Gate E:** Another teammate completes the entire demo without developer intervention. No required feature uses fabricated metrics or hidden mock results.
 
