@@ -13,8 +13,10 @@ try {
   const page = await browser.newPage()
   page.setDefaultTimeout(10000)
   const errors = []
+  let expectExpired = false
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => {
+    if (expectExpired && r.status() === 401 && r.url().includes('/snapshots/')) return
     if (r.status() >= 400 && !r.url().endsWith('/auth/me')) errors.push([r.status(), r.url()])
   })
   const button = name => page.getByRole('button', {name})
@@ -61,6 +63,30 @@ try {
       await page.getByText(message).first().waitFor()
     }
     assert.equal(await page.getByText(/estimated probability/).count(), 0)
+    const snapshot = await page.locator('p').filter({hasText: /Saved snapshot /}).locator('code').innerText()
+    const simulation = await field('Saved simulation ID').inputValue()
+    await button('Sign out').click()
+    await field('Username').fill('viewer')
+    await field('Password').fill('test-only-long-password')
+    await button(/Sign in/).click()
+    await field('Saved snapshot ID').fill(snapshot)
+    await button('Open saved snapshot').click()
+    await page.getByText(snapshot, {exact: true}).first().waitFor()
+    assert.equal(await button('Create dated snapshot').count(), 0)
+    assert.equal(await button('Simulate closure').count(), 0)
+    await field('Saved simulation ID').fill(simulation)
+    await page.route('**/simulations/' + simulation, route => route.abort(), {times: 1})
+    await button('Open saved simulation').click()
+    await page.getByRole('alert').first().waitFor()
+    await button('Open saved simulation').click()
+    await rows.first().waitFor()
+    assert.match(await rows.first().innerText(), /reassigned/)
+    expectExpired = true
+    await page.context().clearCookies()
+    await button('Open saved snapshot').click()
+    await page.getByText(/Your session ended/).waitFor()
+    assert.equal(await page.getByRole('region', {name: 'Stage comparison'}).count(), 0)
+    console.log('PASS viewer retrieval, network retry and session loss')
     assert.deepEqual(errors, [])
     console.log('PASS mapped room, overlap, clean planning date, reassignment, forecast and sparse history')
   } catch (error) {

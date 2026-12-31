@@ -45,12 +45,16 @@ def conflict(pg):  # noqa: F811
             .values(frozen_at=datetime.now(UTC))
         )
         conn.execute(
-            user.insert().values(
-                id=uuid4(),
-                username="planner",
-                role="planner",
-                password_hash=hasher.hash("test-only-long-password"),
-            )
+            user.insert(),
+            [
+                dict(
+                    id=uuid4(),
+                    username=role,
+                    role=role,
+                    password_hash=hasher.hash("test-only-long-password"),
+                )
+                for role in ("planner", "viewer")
+            ],
         )
     return data["edition"]["id"], a["room_id"], first
 

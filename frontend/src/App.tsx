@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { api, ApiError, type Actor, type Edition, type Page, type Room } from './api'
+import { api, ApiError, rotateSession, type Actor, type Edition, type Page, type Room } from './api'
 import CampusExplorer from './CampusExplorer'
 import M2Workspace from './M2Workspace'
 
@@ -13,6 +13,20 @@ export default function App() {
   const [rooms, setRooms] = useState<Room[]>([])
   const [loading, setLoading] = useState(false)
   const [roomsEdition, setRoomsEdition] = useState('')
+
+  function clearSession() {
+    rotateSession()
+    setActor(null); setEditions([]); setSelected(''); setRooms([]); setRoomsEdition(''); setLoading(false)
+  }
+
+  useEffect(() => {
+    function expire() {
+      clearSession()
+      setError('Your session ended. Sign in again to continue.')
+    }
+    window.addEventListener('twin-session-ended', expire)
+    return () => window.removeEventListener('twin-session-ended', expire)
+  }, [])
 
   useEffect(() => {
     api<Actor>('/auth/me').then(setActor).catch(e => {
@@ -56,7 +70,11 @@ export default function App() {
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('')
     const data = new FormData(event.currentTarget)
-    try { setActor(await api<Actor>('/auth/login', { username: data.get('username'), password: data.get('password') })) }
+    try {
+      const next = await api<Actor>('/auth/login', { username: data.get('username'), password: data.get('password') })
+      rotateSession()
+      setActor(next)
+    }
     catch (e) { setError(e instanceof Error ? e.message : 'Sign-in failed') }
     finally { setBusy(false) }
   }
@@ -65,7 +83,7 @@ export default function App() {
     setBusy(true); setError('')
     try {
       await api('/auth/logout', {})
-      setActor(null); setEditions([]); setSelected(''); setRooms([])
+      clearSession()
     } catch (e) { setError(e instanceof Error ? e.message : 'Sign-out failed') }
     finally { setBusy(false) }
   }
