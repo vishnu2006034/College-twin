@@ -31,3 +31,9 @@ PASS in Chrome at 390 × 844. After the planner workflow, the check signs out an
 The viewer opens the planner snapshot without creation controls. A forced network failure after the simulation loading message exercises the error path. Retrying restores the saved reassignment. ArrowRight scrolls the focused comparison table. Clearing cookies causes a real 401 on the next snapshot read and returns the user to sign-in with no visible comparison. Server-side expiry is covered separately by integration tests.
 
 This is Chromium coverage. Physical room approval and presentation-machine acceptance remain open.
+
+## Optional graphics rehearsal
+
+Set `$env:M5_GRAPHICS = '1'` before the browser check on a WebGL2 machine. The check waits for the 3D labels, drags the campus in standard mode and then with Low graphics enabled, and completes the planner flow. Low graphics disables shadows and caps the pixel ratio at 1. Standard remains the default.
+
+In local headless Chrome the median interval between successive mouse moves followed by animation-frame callbacks was 20.9 ms standard and 20.8 ms low. Maxima were 48.6 and 34.7 ms respectively. Each mode used 12 intervals after warmup. This small sample includes automation overhead and does not establish a speedup or measure GPU frame delivery. Rehearse on the actual presentation laptop.

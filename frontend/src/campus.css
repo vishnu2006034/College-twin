@@ -22,3 +22,4 @@ main:has(.campus-workspace){max-width:1800px;padding:0 28px}
 .simulation-jump { margin: .25rem; text-align: left; }
 .campus-workspace .room-cell[aria-pressed=true], .campus-workspace .hall-plan button[aria-pressed=true] { outline: 3px solid #efa650; outline-offset: 2px; }
 .hall-plan .simulation-closed small, .hall-plan .simulation-destination small { display: block; font-size: .55rem; }
+.model-controls { flex-wrap: wrap; }

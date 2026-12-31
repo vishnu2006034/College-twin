@@ -39,6 +39,30 @@ try {
     await field('Password').fill('test-only-long-password')
     await button(/Sign in/).click()
     await button('Create dated snapshot').waitFor()
+    if (process.env.M5_GRAPHICS === '1') {
+      const canvas = page.locator('.scene-viewport canvas')
+      await canvas.waitFor()
+      await page.locator('.building-tag').first().waitFor()
+      for (const mode of ['standard', 'low']) {
+        if (mode === 'low') await button('Low graphics off').click()
+        await canvas.scrollIntoViewIfNeeded()
+        const box = await canvas.boundingBox()
+        const x = box.x + box.width / 2
+        const y = box.y + box.height / 2
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        const times = []
+        for (let i = 0; i < 14; i++) {
+          await page.mouse.move(x + 6 * (i + 1), y)
+          times.push(await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve))))
+        }
+        await page.mouse.up()
+        const intervals = times.slice(2).map((t, i) => t - times[i + 1]).sort((a,b) => a-b)
+        console.log('Orbit input-to-frame sampling', mode, 'median ms', ((intervals[5]+intervals[6])/2).toFixed(1),
+          'max ms', intervals.at(-1).toFixed(1))
+      }
+      await button('Low graphics on').waitFor()
+    }
     await field('Find a building or room').fill('F1')
     await button(/^F1 · Classroom.*IT .*ECE/).click()
     await fillTime('Cutoff time', '00:00')

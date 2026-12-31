@@ -8,7 +8,7 @@ import HallBuilding from './HallBuilding'
 import { simulationColors, simulationLabels, type SimulationMark, type SimulationHighlights } from './simulation-map'
 import { buildings, HALL_BUILDING, geometry, spaces, spaceColors, type Vec3, type Space } from './campus'
 
-export type SceneProps = { highlights?: SimulationHighlights; view: 'perspective' | 'plan' | 'ground'; labels: boolean; buildingId: string | null; floor: number | null; spaceId: string | null; reset: number; onBuilding: (id: string) => void; onSpace: (id: string) => void; onFailure: () => void }
+export type SceneProps = { lightweight?: boolean; highlights?: SimulationHighlights; view: 'perspective' | 'plan' | 'ground'; labels: boolean; buildingId: string | null; floor: number | null; spaceId: string | null; reset: number; onBuilding: (id: string) => void; onSpace: (id: string) => void; onFailure: () => void }
 function Box({ at, size, color, onClick }: { at: Vec3; size: Vec3; color: string; onClick?: (e: ThreeEvent<MouseEvent>) => void }) {
   return <mesh position={at} onClick={onClick} castShadow receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} roughness={.85}/></mesh>
 }
@@ -57,8 +57,8 @@ function DetailedBuilding({ buildingId, floor, spaceId, onSpace, labels, highlig
   </group>
 }
 export default function CampusScene(props: SceneProps) {
-  return <Canvas shadows="percentage" dpr={[1, 1.5]} frameloop="demand" camera={{ position: [210, 245, 285], fov: 43, near: .5, far: 1500 }} fallback={<p>3D is unavailable. Use the campus directory to explore every space.</p>} onCreated={({ gl }) => { gl.domElement.addEventListener('webglcontextlost', props.onFailure, { once: true }) }}>
-    <color attach="background" args={['#c7d6d6']}/><fog attach="fog" args={['#c7d6d6', 440, 950]}/><hemisphereLight args={['#d1e1ed', '#797052', 1.1]}/><ambientLight intensity={.35}/><directionalLight color="#fff0d4" position={[-130, 150, 110]} intensity={3.2} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-230} shadow-camera-right={230} shadow-camera-top={230} shadow-camera-bottom={-230} shadow-camera-far={500} shadow-bias={-.001}/>
+  return <Canvas shadows={props.lightweight ? false : "percentage"} dpr={props.lightweight ? 1 : [1, 1.5]} frameloop="demand" camera={{ position: [210, 245, 285], fov: 43, near: .5, far: 1500 }} fallback={<p>3D is unavailable. Use the campus directory to explore every space.</p>} onCreated={({ gl }) => { gl.domElement.addEventListener('webglcontextlost', props.onFailure, { once: true }) }}>
+    <color attach="background" args={['#c7d6d6']}/><fog attach="fog" args={['#c7d6d6', 440, 950]}/><hemisphereLight args={['#d1e1ed', '#797052', 1.1]}/><ambientLight intensity={.35}/><directionalLight color="#fff0d4" position={[-130, 150, 110]} intensity={3.2} castShadow={!props.lightweight} shadow-mapSize={[2048, 2048]} shadow-camera-left={-230} shadow-camera-right={230} shadow-camera-top={230} shadow-camera-bottom={-230} shadow-camera-far={500} shadow-bias={-.001}/>
     <SceneLandscape/>
     {buildings.map(building => <group key={building.id} position={building.position} rotation={[0, building.rotation ?? 0, 0]} onClick={e => { e.stopPropagation(); props.onBuilding(building.id) }}>
       {building.id === HALL_BUILDING ? <HallBuilding highlights={props.highlights} floor={props.buildingId === building.id ? props.floor : null} spaceId={props.spaceId} labels={props.labels} onSpace={props.onSpace}/> : building.detailed && props.buildingId === building.id ? <DetailedBuilding {...props}/> : <BuildingExterior building={building} selected={props.buildingId === building.id}/>}
