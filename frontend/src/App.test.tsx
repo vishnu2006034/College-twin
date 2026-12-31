@@ -29,7 +29,7 @@ test('empty authenticated workspace explains how to load data', async () => {
   render(<App/>);
   fireEvent.click(await screen.findByText('Dataset workspace & room inventory'))
   expect(await screen.findByText(/No frozen datasets/)).toBeVisible()
-  expect(screen.getByText(/Frontend work begins/)).toHaveTextContent('week 4')
+  expect(screen.getByText(/All three workflows/)).toHaveTextContent('real endpoints')
 })
 
 test('room API failure leaves the campus usable and displays the error', async () => {
@@ -38,7 +38,7 @@ test('room API failure leaves the campus usable and displays the error', async (
     { ok: true, status: 200, json: async () => url.endsWith('/auth/me') ? { id: '1', username: 'viewer', role: 'viewer' } : { items: [{ id: 'edition-a', seed: 42, config: { weeks: 16 }, generator_version: '1' }], total: 1 } }
   )))
   render(<App/> )
-  expect(await screen.findByRole('alert')).toHaveTextContent('Room service unavailable')
+  expect(await screen.findByText('Room service unavailable')).toHaveAttribute('role', 'alert')
   fireEvent.click(screen.getByRole('button', { name: 'Explore IT floor →' }))
   expect(screen.getByRole('button', { name: 'F1 Classroom' })).toBeVisible()
 })

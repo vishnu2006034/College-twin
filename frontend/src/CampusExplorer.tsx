@@ -38,7 +38,7 @@ export default function CampusExplorer({ editionId, rooms, links, onSpaceSelecte
   function selectSpace(id: string) { const target = spaces.find(s => s.id === id); if (target) { setBuilding(target.buildingId); setFloor(target.floor); setSpace(id) } }
   function resetView() { setBuilding(null); setFloor(null); setSpace(null); setQuery(''); setView('perspective'); setReset(r => r + 1) }
   const fallback = <div className="scene-fallback"><span className="eyebrow">CAMPUS DIRECTORY AVAILABLE</span><h3>Explore without 3D</h3><p>3D rendering is unavailable on this device. Select a building and floor below or use the directory to inspect every room.</p><button onClick={() => selectBuilding(IT_BUILDING)}>Explore IT / ECE</button></div>
-  return <section className="campus-workspace" aria-label="Interactive campus twin">
+  return <section id="campus-workspace" className="campus-workspace" aria-label="Interactive campus twin">
     <div className="campus-heading"><div><p className="eyebrow">JEPPIAAR ENGINEERING COLLEGE</p><h1>Your campus, connected.</h1><p>Explore the campus. Step into a floor. Understand each space.</p></div><span className="model-badge"><i/> Architectural model · v2</span></div>
     {Object.keys(highlights).length > 0 && <section className="simulation-legend" aria-label="Simulation campus highlights">
       <h2>Simulation locations</h2><p><span className="simulation-badge closed">Closed room</span> <span className="simulation-badge destination">Reassignment destination</span> · Select a location to open its floor. Colors show this scenario, not live occupancy.</p>

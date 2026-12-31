@@ -28,6 +28,8 @@ from app.schema import user
 parser = argparse.ArgumentParser()
 parser.add_argument("--port", type=int, default=8000)
 parser.add_argument("--origin", default="http://localhost:5173")
+parser.add_argument("--weeks", type=int, default=1, choices=range(1, 53))
+parser.add_argument("--students-per-section", type=int, default=2, choices=range(1, 41))
 args = parser.parse_args()
 url = make_url(settings().database_url).set(database="college_twin_test")
 schema_name = "preview_" + uuid4().hex
@@ -44,7 +46,7 @@ os.chdir(root / "backend")
 try:
     command.upgrade(Config("alembic.ini"), "head")
     load_dataset(
-        preview_engine, generate(GeneratorConfig(weeks=1, students_per_section=2))
+        preview_engine, generate(GeneratorConfig(weeks=args.weeks, students_per_section=args.students_per_section))
     )
     with preview_engine.begin() as conn:
         conn.execute(
@@ -55,6 +57,10 @@ try:
                 password_hash=hasher.hash("local-preview-only-password"),
             )
         )
+        conn.execute(user.insert().values(
+            id=uuid4(), username="m2-viewer", role="viewer",
+            password_hash=hasher.hash("local-preview-only-password"),
+        ))
     print(f"Disposable test schema: {schema_name}", flush=True)
     uvicorn.run("app.main:app", host="127.0.0.1", port=args.port, proxy_headers=False)
 finally:

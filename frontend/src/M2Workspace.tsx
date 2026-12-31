@@ -7,6 +7,7 @@ import RoomMappingReview, { emptyMapping, type Mapping } from './RoomMappingRevi
 import RoomSnapshotPanel from './RoomSnapshotPanel'
 import type { Snapshot } from './snapshot'
 import M3Workspace from './M3Workspace'
+import RiskWorkspace from './RiskWorkspace'
 import { simulationHighlights, type SimulationOverlay } from './simulation-map'
 
 export default function M2Workspace({ edition, actor, rooms }: { edition: Edition; actor: Actor; rooms: Room[] }) {
@@ -30,6 +31,7 @@ export default function M2Workspace({ edition, actor, rooms }: { edition: Editio
   return <>
     <StateDashboard edition={edition} actor={actor} onSnapshot={setSnapshot}/>
     <M3Workspace key={snapshot?.id ?? "no-snapshot"} snapshot={snapshot} actor={actor} links={links} selectedSpaceId={spaceId} onScenario={setScenario}/>
+    <RiskWorkspace key={edition.id} edition={edition}/>
     <section aria-label="Campus mapping status">
       {mappingError && <p className="error">{mappingError}. Mapped state is unavailable until mappings reload.</p>}
       {!mapping && !mappingError && <p role="status">Loading room mappings…</p>}

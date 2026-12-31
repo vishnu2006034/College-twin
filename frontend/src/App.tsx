@@ -74,6 +74,7 @@ export default function App() {
   return <main>
     <header><a className="brand" href="/">CT<span>College Twin</span></a><span className="badge">SYNTHETIC DATA PROTOTYPE</span>
       {actor && <button className="quiet" disabled={busy} onClick={logout}>Sign out</button>}</header>
+    {actor && edition && <nav className="workspace-nav" aria-label="Workspace sections"><a href="#campus-workspace">Campus</a><a href="#state-heading">State & anomalies</a><a href="#simulation-heading">Room closure</a><a href="#risk-heading">Attendance risk</a><a href="#dataset-workspace">Dataset edition</a></nav>}
     {!actor && <section className="intro"><p className="eyebrow">OPERATIONS LAB / M2 STATE & ANOMALIES</p>
       <h1>A shared foundation.<br/><span>A college you can explore.</span></h1>
       <p>Reproducible college data, ready for state analysis and simulation.</p></section>}
@@ -83,7 +84,7 @@ export default function App() {
         <label>Username<input name="username" autoComplete="username" required maxLength={80}/></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label>
         <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in →'}</button></form> :
-      <>{edition ? <M2Workspace key={edition.id} edition={edition} actor={actor} rooms={roomsEdition === selected ? rooms : []}/> : <CampusExplorer editionId={selected} rooms={[]}/>}<details className="dataset-details"><summary>Dataset workspace & room inventory</summary><div className="workspace"><section className="panel">
+      <>{edition ? <M2Workspace key={edition.id} edition={edition} actor={actor} rooms={roomsEdition === selected ? rooms : []}/> : <CampusExplorer editionId={selected} rooms={[]}/>}<details className="dataset-details" id="dataset-workspace"><summary>Dataset workspace & room inventory</summary><div className="workspace"><section className="panel">
         <div className="section-title"><h2>Dataset workspace</h2><span className="badge">{actor.role}</span></div>
         {loading ? <p role="status">Loading editions…</p> : editions.length === 0 ?
           <p>No frozen datasets are available. Run the documented bootstrap command to create one.</p> : <>
@@ -98,10 +99,10 @@ export default function App() {
             <thead><tr><th>Room</th><th>Type</th><th>Capacity</th></tr></thead><tbody>
               {rooms.map(room => <tr key={room.id}><td>{room.code}</td><td>{room.kind === 'lab' ? `${room.lab_type} lab` : 'Classroom'}</td><td>{room.capacity}</td></tr>)}
             </tbody></table></div></>}
-      </section><aside className="panel roadmap"><p className="eyebrow">WHAT COMES NEXT</p><h2>From records to decisions</h2>
-        <ol><li><strong>State & anomalies</strong><span>Weeks 4–5 · first slice implemented</span></li><li><strong>Room-closure simulation</strong><span>Weeks 6–7 · planned</span></li>
-          <li><strong>Attendance-risk prediction</strong><span>Weeks 6–8 · planned</span></li></ol>
-        <p>Frontend work begins with mocked API responses in week 4. The state dashboard now uses real snapshot endpoints; mocks remain in contract tests.</p></aside></div></details></>}
+      </section><aside className="panel roadmap"><p className="eyebrow">AVAILABLE WORKFLOWS</p><h2>From records to decisions</h2>
+        <ol><li><strong>State & anomalies</strong><span>Saved dated metrics and deterministic rules</span></li><li><strong>Room-closure simulation</strong><span>Fixed-time reassignment and saved comparisons</span></li>
+          <li><strong>Attendance-risk prediction</strong><span>Experimental synthetic forecasts with provenance</span></li></ol>
+        <p>All three workflows use real endpoints. Campus mappings need explicit review; forecasts are not confirmed outcomes.</p></aside></div></details></>}
     <footer>College Twin · Synthetic-data digital-twin prototype · No live campus connection</footer>
   </main>
 }

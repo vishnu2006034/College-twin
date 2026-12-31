@@ -1,6 +1,6 @@
 # M4 attendance-risk contract — v1
 
-11 October 2026. D1 temporal builder, D2 clean-edition extraction/purged splits and D3 offline baseline/logistic comparison implemented. Broader D4 evaluation, model storage, API and UI remain unfinished. Team review remains open.
+11 October 2026. D1–D6 temporal extraction, modeling, robustness evaluation and [JSON artifact/prediction API](m4-serving.md) implemented. The [risk UI](m4-ui-verification.md) is implemented and verified locally. Team review remains open. See [D4 evidence and limits](m4-robustness.md).
 
 ## Objective
 
@@ -43,11 +43,11 @@ Reproduce with `.\.venv\Scripts\python.exe scripts/prepare_m4.py` from the repos
 | Validation | 2,160 | 873 | 40.42% | 2–16 March |
 | Test | 2,160 | 805 | 37.27% | 30 March–13 April |
 
-All 15,360 extracted rows are accounted for: 8,640 retained, 2,880 boundary-purged, and 3,840 otherwise excluded for insufficient history. Independently, 4,560 rows have insufficient history, 3,600 labels have too few held sessions, and 960 labels have incomplete horizons; these independent status counts overlap and must not be added as split exclusions. Weekly labs remain ineligible. Repeated students and overlapping within-partition horizons mean examples are not independent; these splits forecast known students, not unseen cohorts. Shifted-seed evaluation remains for the evaluation slice.
+All 15,360 extracted rows are accounted for: 8,640 retained, 2,880 boundary-purged, and 3,840 otherwise excluded for insufficient history. Independently, 4,560 rows have insufficient history, 3,600 labels have too few held sessions, and 960 labels have incomplete horizons; these independent status counts overlap and must not be added as split exclusions. Weekly labs remain ineligible. Repeated students and overlapping within-partition horizons mean examples are not independent; these splits forecast known students, not unseen cohorts. D4 includes shifted-seed evaluation.
 
 Verification: 15 D2 tests plus 19 D1 tests pass. The combined generator/M2-state/M3-domain/M4 run passed **111 tests**; Ruff passed. Tests include independently counted memberships/arithmetic, exact split totals, boundary equality, delayed label visibility, duplicate/mixed-source rejection, removed-session detection despite a recomputed hash, deterministic ordering, and changing post-training attendance without changing training calculations. No model-accuracy claim is made.
 
-D3 now compares a dummy prior, current-rate rule and logistic regression with training-only preprocessing and validation-only threshold selection. See [measured results and limits](m4-evaluation.md). Next is D4: uncertainty and shifted-data evaluation; no prediction service is delivered yet.
+D3 compares a dummy prior, current-rate rule and logistic regression with training-only preprocessing and validation-only threshold selection. D4 adds [student-bootstrap and shifted-data evidence](m4-robustness.md). D5 adds the [trusted artifact and prediction API](m4-serving.md). D6 exposes the forecast, provenance and insufficient-history state in the risk view.
 
 ## Verification
 
