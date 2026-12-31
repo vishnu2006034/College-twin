@@ -36,8 +36,8 @@ These are proposed assignments, not commitments already made by teammates. Every
 | IT/ECE, CSE, opposite ECE and lab buildings | Modeled | Confirm remaining room counts, room labels and facilities |
 | Physical-room ↔ synthetic-room mapping | Review screen and persistence implemented; actual bindings intentionally empty | Team selects and approves exact edition-specific links |
 | Dated metrics and anomalies | Implemented, filtered room views and local performance verified | Team domain acceptance |
-| Room-closure simulation | Core allocation, immutable API and React comparison implemented; [103 backend / 38 frontend tests pass](m3-verification.md) | Performance and team acceptance remain pending |
-| Future attendance-risk prediction | D1–D6 pipeline, prediction API and risk UI implemented | M5 integrated demo and team acceptance next |
+| Room-closure simulation | Core allocation, immutable API and React comparison implemented; [103 backend / 38 frontend tests pass](m3-verification.md) | [Local API timing passed](m3-performance.md). Team acceptance remains open |
+| Future attendance-risk prediction | D1–D6 pipeline, prediction API and risk UI implemented | [M5 planner check passed](m5-browser.md). Team acceptance remains open |
 | Final end-to-end demo, report and defense | Not complete | Integrate, measure, document and rehearse |
 
 **Latest recorded checks (2026-09-21):** 49 backend tests passed, including all 14 PostgreSQL integration tests with no skips; 28 frontend tests, build, Ruff and Python compilation passed. Browser snapshot creation/retrieval and a disposable reviewed link → room-state flow passed against real endpoints. One-day/seven-day warm API p95: 94.75/481.94 ms. See [verification](m2-verification.md) and [performance](m2-performance.md). Docker work remains deferred.
@@ -132,11 +132,11 @@ The original baseline reserves weeks 1–3 for design and foundation. The table 
 
 **Lead: A · Support: B/C · Target: weeks 9–10**
 
-- [ ] **E1 · A/B:** Complete one flow: login → campus room → dated state → conflict → closure → comparison → attendance-risk view.
+- [ ] **E1 · A/B:** [Planner browser flow passed](m5-browser.md) with a disposable link. Login → campus room → conflict → clean midnight planning snapshot → closure → comparison → attendance risk. Repeat with approved demo links.
 - [ ] **E2 · A:** Verify keyboard navigation, narrow-screen layout, search, floor changes, loading/empty/error states and WebGL fallback.
 - [ ] **E3 · B:** Check viewer/planner permissions, origin/CSRF protection, session expiry, invalid inputs and dataset/model mismatches.
 - [ ] **E4 · All:** Run the required frontend, backend, PostgreSQL integration and end-to-end checks; save outputs tied to the tested revision.
-- [ ] **E5 · B/C:** Snapshot performance measured and recorded in [m2-performance.md](m2-performance.md); scenario and prediction measurements remain for M3/M4. In-process API timing excludes network/browser rendering and true cold starts.
+- [ ] **E5 · B/C:** Snapshot performance measured and recorded in [m2-performance.md](m2-performance.md); scenario timing recorded in [m3-performance.md](m3-performance.md). Prediction timing remains open. In-process API timing excludes network/browser rendering and true cold starts.
 - [ ] **E6 · A:** Measure campus interaction smoothness on the presentation laptop and reduce rendering cost if necessary.
 - [ ] **E7 · All:** Freeze a known-working demo edition and revision; rehearse database restore/startup and test a presentation backup video.
 

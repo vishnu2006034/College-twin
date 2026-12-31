@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { createServer } from 'vite'
+
+const { chromium } = createRequire(import.meta.url)('playwright-core')
+const [target, room, start] = process.argv.slice(2)
+process.env.TWIN_API_TARGET = target
+const vite = await createServer({server: {host: '127.0.0.1', port: 5187, strictPort: true}})
+let browser
+try {
+  await vite.listen()
+  browser = await chromium.launch({channel: 'chrome', headless: true})
+  const page = await browser.newPage()
+  page.setDefaultTimeout(10000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('response', r => {
+    if (r.status() >= 400 && !r.url().endsWith('/auth/me')) errors.push([r.status(), r.url()])
+  })
+  const button = name => page.getByRole('button', {name})
+  const field = name => page.getByLabel(name)
+  const fillTime = async (label, value) => {
+    const input = field(label)
+    await input.fill(value)
+    await input.press('ArrowUp')
+    await input.press('ArrowDown')
+    await input.press('Tab')
+    assert.equal(await input.inputValue(), value)
+  }
+  try {
+    await page.goto('http://127.0.0.1:5187')
+    await field('Username').fill('planner')
+    await field('Password').fill('test-only-long-password')
+    await button(/Sign in/).click()
+    await button('Create dated snapshot').waitFor()
+    await field('Find a building or room').fill('F1')
+    await button(/^F1 · Classroom.*IT .*ECE/).click()
+    await fillTime('Cutoff time', '00:00')
+    await button('Create dated snapshot').click()
+    await page.getByRole('cell', {name: 'room overlap', exact: true}).first().waitFor()
+    await page.getByText(/conflict-free planning snapshot/).waitFor()
+    assert.equal(await button('Simulate closure').count(), 0)
+    const ist = hours => new Date(Date.parse(start) + (168 + 5.5 + hours) * 3600000).toISOString().slice(0,16)
+    await fillTime('Synthetic date', ist(0).slice(0,10))
+    await button('Create dated snapshot').click()
+    await button(/Use selected campus room/).click()
+    assert.equal(await field('Room to close').inputValue(), room)
+    await fillTime('Closure start', ist(0))
+    await fillTime('Closure end', ist(1))
+    await button('Simulate closure').click()
+    await page.getByRole('region', {name: 'Stage comparison'}).waitFor()
+    const rows = page.getByRole('region', {name: 'Affected session assignments'}).locator('tbody tr')
+    await rows.first().waitFor()
+    assert.equal(await rows.count(), 1)
+    for (const row of await rows.all()) assert.match(await row.innerText(), /reassigned/)
+    const course = field('Course offering')
+    for (const [kind, message] of [['classroom', /estimated probability/], ['lab', /Insufficient history/]]) {
+      const option = course.locator('option').filter({hasText: kind}).first()
+      await course.selectOption(await option.getAttribute('value'))
+      await button('Calculate attendance risk').click()
+      await page.getByText(message).first().waitFor()
+    }
+    assert.equal(await page.getByText(/estimated probability/).count(), 0)
+    assert.deepEqual(errors, [])
+    console.log('PASS mapped room, overlap, clean planning date, reassignment, forecast and sparse history')
+  } catch (error) {
+    console.error(errors, await page.getByRole('alert').allTextContents())
+    throw error
+  }
+} finally {
+  await browser?.close()
+  await vite.close()
+}
