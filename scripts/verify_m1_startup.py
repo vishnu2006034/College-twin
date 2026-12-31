@@ -24,7 +24,35 @@ from app.auth import hasher
 from app.config import settings
 from app.generator import GeneratorConfig, generate
 from app.loader import load_dataset
-from app.schema import user
+from app.schema import DOMAIN_TABLES, user
+
+
+def rehearse_edition_backup(admin, url):
+    """Take a logical copy of only synthetic domain rows from an isolated source."""
+    name = "backup_" + uuid4().hex
+    source = create_engine(url.update_query_dict({"options": f"-csearch_path={name},public"}))
+    with admin.begin() as conn:
+        conn.execute(text(f'CREATE SCHEMA "{name}"'))
+    try:
+        db.engine = lambda: source
+        os.environ["DATABASE_URL"] = source.url.render_as_string(hide_password=False)
+        settings.cache_clear()
+        command.upgrade(Config("alembic.ini"), "head")
+        data = generate(GeneratorConfig())
+        assert load_dataset(source, data)
+        with source.connect() as conn:
+            assert conn.scalar(text("SELECT current_schema()")) == name
+            # The generator hashes timestamp strings in UTC, independent of server timezone.
+            conn.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+            data["tables"] = {
+                table.name: [dict(row) for row in conn.execute(table.select()).mappings()]
+                for table in DOMAIN_TABLES
+            }
+        return data
+    finally:
+        source.dispose()
+        with admin.begin() as conn:
+            conn.execute(text(f'DROP SCHEMA "{name}" CASCADE'))
 
 
 def free_port():
@@ -33,7 +61,7 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def main():
+def main(restore=False):
     url = make_url(settings().database_url).set(database="college_twin_test")
     schema_name = "startup_" + uuid4().hex
     admin = create_engine(url)
@@ -55,13 +83,23 @@ def main():
         with admin.begin() as conn:
             conn.execute(text(f'CREATE SCHEMA "{schema_name}"'))
         created = True
+        os.chdir(ROOT / "backend")
+        if restore:
+            dataset = rehearse_edition_backup(admin, url)
+            pin = json.loads((ROOT / "docs/m5-demo.json").read_text(encoding="utf-8"))
+            assert str(dataset["edition"]["id"]) == pin["edition_id"]
+            assert dataset["edition"]["logical_content_hash"] == pin["edition_hash"]
+            report["edition_id"] = pin["edition_id"]
+        else:
+            dataset = generate(GeneratorConfig(weeks=1, students_per_section=2))
         db.engine = lambda: isolated
         os.environ["DATABASE_URL"] = scoped_url.render_as_string(hide_password=False)
         settings.cache_clear()
         os.chdir(ROOT / "backend")
         command.upgrade(Config("alembic.ini"), "head")
-        dataset = generate(GeneratorConfig(weeks=1, students_per_section=2))
         assert load_dataset(isolated, dataset)
+        if restore:
+            report["checks"]["logical_edition_restore"] = True
         assert not load_dataset(isolated, dataset)
         report["checks"]["seed_replay_unchanged"] = True
         with isolated.begin() as conn:
@@ -103,6 +141,10 @@ def main():
                     response = client.get("/api/v1/datasets")
                     assert response.status_code == 200
                     assert str(dataset["edition"]["id"]) in response.text
+                    if restore:
+                        assert pin["edition_hash"] in response.text
+                        model = client.get("/api/v1/risk/model").json()
+                        assert model["artifact_sha256"] == pin["model_sha256"]
                     response = client.get(
                         "/api/v1/rooms",
                         params={"edition_id": str(dataset["edition"]["id"])},
@@ -144,11 +186,16 @@ def main():
         finally:
             admin.dispose()
     report["checks"]["disposable_schema_removed"] = True
-    (ROOT / "docs/m1-startup-verification.json").write_text(
+    filename = "m5-restore.json" if restore else "m1-startup-verification.json"
+    (ROOT / "docs" / filename).write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--restore-demo", action="store_true")
+    main(parser.parse_args().restore_demo)
