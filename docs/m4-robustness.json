@@ -1,0 +1,1275 @@
+{
+  "scope": "Synthetic D4 conditional uncertainty and stress evaluation; no retuning",
+  "training_edition_hash": "5df69b5836d0c8cc76bb566c1416e78935fd4253f0879ff4109692a77e0387d8",
+  "plan": {
+    "validation_start": "2026-03-02T00:00:00+05:30",
+    "test_start": "2026-03-30T00:00:00+05:30",
+    "test_end": "2026-04-27T00:00:00+05:30"
+  },
+  "logistic_threshold": 0.35,
+  "versions": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "scenarios": {
+    "original_test": {
+      "manifest": {
+        "kind": "original"
+      },
+      "edition_id": "c010297e-406b-5027-8e66-74f9092150df",
+      "edition_hash": "5df69b5836d0c8cc76bb566c1416e78935fd4253f0879ff4109692a77e0387d8",
+      "counts": {
+        "total_examples": 15360,
+        "history_status": {
+          "eligible": 10800,
+          "insufficient_data": 4560
+        },
+        "label_status": {
+          "eligible": 10800,
+          "horizon_incomplete": 960,
+          "too_few_held_sessions": 3600
+        },
+        "partitions": {
+          "train": {
+            "examples": 4320,
+            "positive_labels": 1759,
+            "prevalence": 0.40717592592592594,
+            "both_classes_present": true,
+            "first_cutoff": "2026-01-12T00:00:00+05:30",
+            "last_cutoff": "2026-02-16T00:00:00+05:30"
+          },
+          "validation": {
+            "examples": 2160,
+            "positive_labels": 873,
+            "prevalence": 0.4041666666666667,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-02T00:00:00+05:30",
+            "last_cutoff": "2026-03-16T00:00:00+05:30"
+          },
+          "test": {
+            "examples": 2160,
+            "positive_labels": 805,
+            "prevalence": 0.3726851851851852,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-30T00:00:00+05:30",
+            "last_cutoff": "2026-04-13T00:00:00+05:30"
+          }
+        },
+        "exclusions": {
+          "test:insufficient_data": 720,
+          "test:purged_horizon": 960,
+          "train:insufficient_data": 2400,
+          "train:purged_horizon": 960,
+          "validation:insufficient_data": 720,
+          "validation:purged_horizon": 960
+        }
+      },
+      "evaluation": {
+        "students": 240,
+        "repeats": 500,
+        "seed": 20261011,
+        "method": "Paired student-cluster percentile bootstrap; fixed fitted models/threshold",
+        "point": {
+          "dummy_prior": {
+            "examples": 2160,
+            "prevalence": 0.3726851851851852,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "average_precision": 0.3726851851851852,
+            "brier_score": 0.23498054912551444,
+            "confusion_matrix": [
+              [
+                1355,
+                0
+              ],
+              [
+                805,
+                0
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "current_rate_rule": {
+            "examples": 2160,
+            "prevalence": 0.3726851851851852,
+            "precision": 0.6120092378752887,
+            "recall": 0.6583850931677019,
+            "f1": 0.6343506882106523,
+            "average_precision": 0.530252573912831,
+            "brier_score": 0.2828703703703704,
+            "confusion_matrix": [
+              [
+                1019,
+                336
+              ],
+              [
+                275,
+                530
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "logistic_regression": {
+            "examples": 2160,
+            "prevalence": 0.3726851851851852,
+            "precision": 0.5649409627611263,
+            "recall": 0.7726708074534161,
+            "f1": 0.6526757607555089,
+            "average_precision": 0.6347436519054293,
+            "brier_score": 0.18599683967838979,
+            "confusion_matrix": [
+              [
+                876,
+                479
+              ],
+              [
+                183,
+                622
+              ]
+            ],
+            "both_classes_present": true
+          }
+        },
+        "intervals": {
+          "dummy_prior": {
+            "precision": {
+              "valid_draws": 0,
+              "undefined_draws": 500,
+              "percentile_95": null
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.33793981481481483,
+                0.41351851851851845
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.22853013545953363,
+                0.24256118184156375
+              ]
+            }
+          },
+          "current_rate_rule": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5683544368322323,
+                0.6530197826844211
+              ]
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.605547776372506,
+                0.711125390996872
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5894950372208436,
+                0.6736870464204138
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.4844580459600979,
+                0.5735217620578807
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.2536805555555556,
+                0.3138888888888889
+              ]
+            }
+          },
+          "logistic_regression": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5204733455882353,
+                0.6051357302968755
+              ]
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.7273615430528068,
+                0.8123267940490081
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.6124932845689727,
+                0.6909470064579514
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.587007677386933,
+                0.6812936692156843
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.17362135679404836,
+                0.19818621593914132
+              ]
+            }
+          }
+        },
+        "logistic_minus_rule_f1": {
+          "valid_draws": 500,
+          "undefined_draws": 0,
+          "percentile_95": [
+            -5.8532201177601977e-05,
+            0.03696701667974574
+          ]
+        }
+      }
+    },
+    "new_seed_43": {
+      "manifest": {
+        "kind": "new synthetic cohort; same generator distribution",
+        "seed": 43
+      },
+      "edition_id": "776e51dc-72c3-5ca1-a331-fe8cbe2e75b8",
+      "edition_hash": "97b3167791cb7c704c4e4c0ccdb79cbfa8c0a7ec07a9a3d75e61aa84ed7ece67",
+      "counts": {
+        "total_examples": 15360,
+        "history_status": {
+          "eligible": 10800,
+          "insufficient_data": 4560
+        },
+        "label_status": {
+          "eligible": 10800,
+          "horizon_incomplete": 960,
+          "too_few_held_sessions": 3600
+        },
+        "partitions": {
+          "train": {
+            "examples": 4320,
+            "positive_labels": 1637,
+            "prevalence": 0.3789351851851852,
+            "both_classes_present": true,
+            "first_cutoff": "2026-01-12T00:00:00+05:30",
+            "last_cutoff": "2026-02-16T00:00:00+05:30"
+          },
+          "validation": {
+            "examples": 2160,
+            "positive_labels": 808,
+            "prevalence": 0.37407407407407406,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-02T00:00:00+05:30",
+            "last_cutoff": "2026-03-16T00:00:00+05:30"
+          },
+          "test": {
+            "examples": 2160,
+            "positive_labels": 797,
+            "prevalence": 0.36898148148148147,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-30T00:00:00+05:30",
+            "last_cutoff": "2026-04-13T00:00:00+05:30"
+          }
+        },
+        "exclusions": {
+          "test:insufficient_data": 720,
+          "test:purged_horizon": 960,
+          "train:insufficient_data": 2400,
+          "train:purged_horizon": 960,
+          "validation:insufficient_data": 720,
+          "validation:purged_horizon": 960
+        }
+      },
+      "evaluation": {
+        "students": 240,
+        "repeats": 500,
+        "seed": 20261011,
+        "method": "Paired student-cluster percentile bootstrap; fixed fitted models/threshold",
+        "point": {
+          "dummy_prior": {
+            "examples": 2160,
+            "prevalence": 0.36898148148148147,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "average_precision": 0.36898148148148147,
+            "brier_score": 0.23429296339163236,
+            "confusion_matrix": [
+              [
+                1363,
+                0
+              ],
+              [
+                797,
+                0
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "current_rate_rule": {
+            "examples": 2160,
+            "prevalence": 0.36898148148148147,
+            "precision": 0.6051980198019802,
+            "recall": 0.6135508155583438,
+            "f1": 0.6093457943925233,
+            "average_precision": 0.5139123312163922,
+            "brier_score": 0.2902777777777778,
+            "confusion_matrix": [
+              [
+                1044,
+                319
+              ],
+              [
+                308,
+                489
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "logistic_regression": {
+            "examples": 2160,
+            "prevalence": 0.36898148148148147,
+            "precision": 0.5485074626865671,
+            "recall": 0.7377666248431619,
+            "f1": 0.6292134831460674,
+            "average_precision": 0.6097990451265547,
+            "brier_score": 0.1900666485217083,
+            "confusion_matrix": [
+              [
+                879,
+                484
+              ],
+              [
+                209,
+                588
+              ]
+            ],
+            "both_classes_present": true
+          }
+        },
+        "intervals": {
+          "dummy_prior": {
+            "precision": {
+              "valid_draws": 0,
+              "undefined_draws": 500,
+              "percentile_95": null
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.3284606481481481,
+                0.41064814814814815
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.22677034572187932,
+                0.24202830289780522
+              ]
+            }
+          },
+          "current_rate_rule": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5522560743165021,
+                0.6550227597407887
+              ]
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5527193448206772,
+                0.6684510379061371
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5579944647976876,
+                0.6571911468943309
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.45898797022820187,
+                0.568449133545331
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.2592361111111111,
+                0.32063657407407403
+              ]
+            }
+          },
+          "logistic_regression": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.4973352017601908,
+                0.5977956450932926
+              ]
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.6877801793892135,
+                0.780933939693022
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5788258285779562,
+                0.6728948333196055
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5540749274901666,
+                0.6642486087908314
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.1776325002352155,
+                0.20319184294912018
+              ]
+            }
+          }
+        },
+        "logistic_minus_rule_f1": {
+          "valid_draws": 500,
+          "undefined_draws": 0,
+          "percentile_95": [
+            -0.0005920486993225109,
+            0.039290845411788546
+          ]
+        }
+      }
+    },
+    "attendance_drop": {
+      "manifest": {
+        "transformation_version": "m4-stress-v1",
+        "name": "attendance_drop",
+        "mode": "drop",
+        "starts_at": "2026-03-30T00:00:00+05:30",
+        "fraction": 0.3,
+        "changed_records": 4446,
+        "source_edition_id": "c010297e-406b-5027-8e66-74f9092150df",
+        "source_hash": "5df69b5836d0c8cc76bb566c1416e78935fd4253f0879ff4109692a77e0387d8",
+        "note": "Derived evaluation fixture, not an unmodified generator output"
+      },
+      "edition_id": "0a1105c9-11a7-50fb-8f51-86021e7c8172",
+      "edition_hash": "b0aca40cfc00b4d89094e8db9b4de4c77ffcb46fed0ab38b91ba737fb4ad2370",
+      "counts": {
+        "total_examples": 15360,
+        "history_status": {
+          "eligible": 10800,
+          "insufficient_data": 4560
+        },
+        "label_status": {
+          "eligible": 10800,
+          "horizon_incomplete": 960,
+          "too_few_held_sessions": 3600
+        },
+        "partitions": {
+          "train": {
+            "examples": 4320,
+            "positive_labels": 1759,
+            "prevalence": 0.40717592592592594,
+            "both_classes_present": true,
+            "first_cutoff": "2026-01-12T00:00:00+05:30",
+            "last_cutoff": "2026-02-16T00:00:00+05:30"
+          },
+          "validation": {
+            "examples": 2160,
+            "positive_labels": 873,
+            "prevalence": 0.4041666666666667,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-02T00:00:00+05:30",
+            "last_cutoff": "2026-03-16T00:00:00+05:30"
+          },
+          "test": {
+            "examples": 2160,
+            "positive_labels": 1903,
+            "prevalence": 0.8810185185185185,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-30T00:00:00+05:30",
+            "last_cutoff": "2026-04-13T00:00:00+05:30"
+          }
+        },
+        "exclusions": {
+          "test:insufficient_data": 720,
+          "test:purged_horizon": 960,
+          "train:insufficient_data": 2400,
+          "train:purged_horizon": 960,
+          "validation:insufficient_data": 720,
+          "validation:purged_horizon": 960
+        }
+      },
+      "evaluation": {
+        "students": 240,
+        "repeats": 500,
+        "seed": 20261011,
+        "method": "Paired student-cluster percentile bootstrap; fixed fitted models/threshold",
+        "point": {
+          "dummy_prior": {
+            "examples": 2160,
+            "prevalence": 0.8810185185185185,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "average_precision": 0.8810185185185185,
+            "brier_score": 0.329351691100823,
+            "confusion_matrix": [
+              [
+                257,
+                0
+              ],
+              [
+                1903,
+                0
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "current_rate_rule": {
+            "examples": 2160,
+            "prevalence": 0.8810185185185185,
+            "precision": 0.9227608874281019,
+            "recall": 0.5901208617971624,
+            "f1": 0.7198717948717949,
+            "average_precision": 0.905651561232897,
+            "brier_score": 0.4046296296296296,
+            "confusion_matrix": [
+              [
+                163,
+                94
+              ],
+              [
+                780,
+                1123
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "logistic_regression": {
+            "examples": 2160,
+            "prevalence": 0.8810185185185185,
+            "precision": 0.9130727762803235,
+            "recall": 0.7120336311087756,
+            "f1": 0.8001180986123413,
+            "average_precision": 0.917990067925312,
+            "brier_score": 0.2857292193754385,
+            "confusion_matrix": [
+              [
+                128,
+                129
+              ],
+              [
+                548,
+                1355
+              ]
+            ],
+            "both_classes_present": true
+          }
+        },
+        "intervals": {
+          "dummy_prior": {
+            "precision": {
+              "valid_draws": 0,
+              "undefined_draws": 500,
+              "percentile_95": null
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.8620138888888889,
+                0.8970023148148148
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.3258235168038408,
+                0.33231905328360767
+              ]
+            }
+          },
+          "current_rate_rule": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.9060724136136553,
+                0.9374091527699348
+              ]
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.5505370715520361,
+                0.631034041184873
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.6875624695961321,
+                0.7522154131309914
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.8893176645158065,
+                0.9199697005579153
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.3685185185185185,
+                0.4358912037037037
+              ]
+            }
+          },
+          "logistic_regression": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.8963960838229635,
+                0.9279454719592334
+              ]
+            },
+            "recall": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.6792171621115303,
+                0.7473132870079651
+              ]
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.7758075038545856,
+                0.8257471935162356
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.8998347058846202,
+                0.9339649919126223
+              ]
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.26916455464834405,
+                0.2998430184849603
+              ]
+            }
+          }
+        },
+        "logistic_minus_rule_f1": {
+          "valid_draws": 500,
+          "undefined_draws": 0,
+          "percentile_95": [
+            0.0679903721528132,
+            0.09469444750731115
+          ]
+        }
+      }
+    },
+    "high_attendance_imbalance": {
+      "manifest": {
+        "transformation_version": "m4-stress-v1",
+        "name": "high_attendance_imbalance",
+        "mode": "improve",
+        "starts_at": "2026-03-30T00:00:00+05:30",
+        "fraction": 0.95,
+        "changed_records": 4306,
+        "source_edition_id": "c010297e-406b-5027-8e66-74f9092150df",
+        "source_hash": "5df69b5836d0c8cc76bb566c1416e78935fd4253f0879ff4109692a77e0387d8",
+        "note": "Derived evaluation fixture, not an unmodified generator output"
+      },
+      "edition_id": "f19c5fb7-4f85-5e2d-9031-1c1ac3f766a9",
+      "edition_hash": "791a2259d0ed62fd1faac5cc405be43e296ff13fa152af57c3dbcdf007713f4a",
+      "counts": {
+        "total_examples": 15360,
+        "history_status": {
+          "eligible": 10800,
+          "insufficient_data": 4560
+        },
+        "label_status": {
+          "eligible": 10800,
+          "horizon_incomplete": 960,
+          "too_few_held_sessions": 3600
+        },
+        "partitions": {
+          "train": {
+            "examples": 4320,
+            "positive_labels": 1759,
+            "prevalence": 0.40717592592592594,
+            "both_classes_present": true,
+            "first_cutoff": "2026-01-12T00:00:00+05:30",
+            "last_cutoff": "2026-02-16T00:00:00+05:30"
+          },
+          "validation": {
+            "examples": 2160,
+            "positive_labels": 873,
+            "prevalence": 0.4041666666666667,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-02T00:00:00+05:30",
+            "last_cutoff": "2026-03-16T00:00:00+05:30"
+          },
+          "test": {
+            "examples": 2160,
+            "positive_labels": 1,
+            "prevalence": 0.000462962962962963,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-30T00:00:00+05:30",
+            "last_cutoff": "2026-04-13T00:00:00+05:30"
+          }
+        },
+        "exclusions": {
+          "test:insufficient_data": 720,
+          "test:purged_horizon": 960,
+          "train:insufficient_data": 2400,
+          "train:purged_horizon": 960,
+          "validation:insufficient_data": 720,
+          "validation:purged_horizon": 960
+        }
+      },
+      "evaluation": {
+        "students": 240,
+        "repeats": 500,
+        "seed": 20261011,
+        "method": "Paired student-cluster percentile bootstrap; fixed fitted models/threshold",
+        "point": {
+          "dummy_prior": {
+            "examples": 2160,
+            "prevalence": 0.000462962962962963,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "average_precision": 0.000462962962962963,
+            "brier_score": 0.16587818287037043,
+            "confusion_matrix": [
+              [
+                2159,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "current_rate_rule": {
+            "examples": 2160,
+            "prevalence": 0.000462962962962963,
+            "precision": 0.002036659877800407,
+            "recall": 1.0,
+            "f1": 0.0040650406504065045,
+            "average_precision": 0.002036659877800407,
+            "brier_score": 0.22685185185185186,
+            "confusion_matrix": [
+              [
+                1669,
+                490
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "logistic_regression": {
+            "examples": 2160,
+            "prevalence": 0.000462962962962963,
+            "precision": 0.001430615164520744,
+            "recall": 1.0,
+            "f1": 0.002857142857142857,
+            "average_precision": 0.0025188916876574307,
+            "brier_score": 0.12089649815982097,
+            "confusion_matrix": [
+              [
+                1461,
+                698
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "both_classes_present": true
+          }
+        },
+        "intervals": {
+          "dummy_prior": {
+            "precision": {
+              "valid_draws": 0,
+              "undefined_draws": 500,
+              "percentile_95": null
+            },
+            "recall": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "f1": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "average_precision": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.16579223465363516,
+                0.16605007930384094
+              ]
+            }
+          },
+          "current_rate_rule": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.006730015082956257
+              ]
+            },
+            "recall": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.013370042413870074
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.1988310185185185,
+                0.2599652777777778
+              ]
+            }
+          },
+          "logistic_regression": {
+            "precision": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.004616138377641445
+              ]
+            },
+            "recall": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "f1": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.0,
+                0.009189854715587293
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 327,
+              "undefined_draws": 173,
+              "percentile_95": null
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.11059502027415267,
+                0.13216998244212969
+              ]
+            }
+          }
+        },
+        "logistic_minus_rule_f1": {
+          "valid_draws": 500,
+          "undefined_draws": 0,
+          "percentile_95": [
+            -0.00405157134938961,
+            0.0
+          ]
+        }
+      }
+    },
+    "sparse_history": {
+      "manifest": {
+        "transformation_version": "m4-stress-v1",
+        "name": "sparse_history",
+        "mode": "delay",
+        "starts_at": "2026-01-05T00:00:00+05:30",
+        "fraction": 0.3,
+        "changed_records": 23135,
+        "source_edition_id": "c010297e-406b-5027-8e66-74f9092150df",
+        "source_hash": "5df69b5836d0c8cc76bb566c1416e78935fd4253f0879ff4109692a77e0387d8",
+        "note": "Derived evaluation fixture, not an unmodified generator output"
+      },
+      "edition_id": "afd63c66-7845-546c-98b4-d43d60bffc87",
+      "edition_hash": "9901520f5d1900d181de4546d320ea91c11333307b9626b8a8b2d8b49a59ae4a",
+      "counts": {
+        "total_examples": 15360,
+        "history_status": {
+          "eligible": 1641,
+          "insufficient_data": 13719
+        },
+        "label_status": {
+          "eligible": 121,
+          "horizon_incomplete": 960,
+          "missing_attendance": 10679,
+          "too_few_held_sessions": 3600
+        },
+        "partitions": {
+          "train": {
+            "examples": 8,
+            "positive_labels": 2,
+            "prevalence": 0.25,
+            "both_classes_present": true,
+            "first_cutoff": "2026-01-12T00:00:00+05:30",
+            "last_cutoff": "2026-02-09T00:00:00+05:30"
+          },
+          "validation": {
+            "examples": 4,
+            "positive_labels": 1,
+            "prevalence": 0.25,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-02T00:00:00+05:30",
+            "last_cutoff": "2026-03-16T00:00:00+05:30"
+          },
+          "test": {
+            "examples": 7,
+            "positive_labels": 3,
+            "prevalence": 0.42857142857142855,
+            "both_classes_present": true,
+            "first_cutoff": "2026-03-30T00:00:00+05:30",
+            "last_cutoff": "2026-04-13T00:00:00+05:30"
+          }
+        },
+        "exclusions": {
+          "test:insufficient_data": 2586,
+          "test:missing_attendance": 287,
+          "test:purged_horizon": 960,
+          "train:insufficient_data": 5896,
+          "train:missing_attendance": 816,
+          "train:purged_horizon": 960,
+          "validation:insufficient_data": 2652,
+          "validation:missing_attendance": 224,
+          "validation:purged_horizon": 960
+        }
+      },
+      "evaluation": {
+        "students": 6,
+        "repeats": 500,
+        "seed": 20261011,
+        "method": "Paired student-cluster percentile bootstrap; fixed fitted models/threshold",
+        "point": {
+          "dummy_prior": {
+            "examples": 7,
+            "prevalence": 0.42857142857142855,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "average_precision": 0.42857142857142855,
+            "brier_score": 0.24535572671712716,
+            "confusion_matrix": [
+              [
+                4,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "current_rate_rule": {
+            "examples": 7,
+            "prevalence": 0.42857142857142855,
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4,
+            "average_precision": 0.45238095238095244,
+            "brier_score": 0.42857142857142855,
+            "confusion_matrix": [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "both_classes_present": true
+          },
+          "logistic_regression": {
+            "examples": 7,
+            "prevalence": 0.42857142857142855,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "average_precision": 0.5888888888888889,
+            "brier_score": 0.24128346339072657,
+            "confusion_matrix": [
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "both_classes_present": true
+          }
+        },
+        "intervals": {
+          "dummy_prior": {
+            "precision": {
+              "valid_draws": 0,
+              "undefined_draws": 500,
+              "percentile_95": null
+            },
+            "recall": {
+              "valid_draws": 446,
+              "undefined_draws": 54,
+              "percentile_95": null
+            },
+            "f1": {
+              "valid_draws": 446,
+              "undefined_draws": 54,
+              "percentile_95": null
+            },
+            "average_precision": {
+              "valid_draws": 444,
+              "undefined_draws": 56,
+              "percentile_95": null
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.16579223465363516,
+                0.3143107531721536
+              ]
+            }
+          },
+          "current_rate_rule": {
+            "precision": {
+              "valid_draws": 457,
+              "undefined_draws": 43,
+              "percentile_95": [
+                0.0,
+                1.0
+              ]
+            },
+            "recall": {
+              "valid_draws": 446,
+              "undefined_draws": 54,
+              "percentile_95": null
+            },
+            "f1": {
+              "valid_draws": 491,
+              "undefined_draws": 9,
+              "percentile_95": [
+                0.0,
+                0.6666666666666666
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 444,
+              "undefined_draws": 56,
+              "percentile_95": null
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.14285714285714285,
+                0.7142857142857143
+              ]
+            }
+          },
+          "logistic_regression": {
+            "precision": {
+              "valid_draws": 457,
+              "undefined_draws": 43,
+              "percentile_95": [
+                0.0,
+                1.0
+              ]
+            },
+            "recall": {
+              "valid_draws": 446,
+              "undefined_draws": 54,
+              "percentile_95": null
+            },
+            "f1": {
+              "valid_draws": 491,
+              "undefined_draws": 9,
+              "percentile_95": [
+                0.0,
+                1.0
+              ]
+            },
+            "average_precision": {
+              "valid_draws": 444,
+              "undefined_draws": 56,
+              "percentile_95": null
+            },
+            "brier_score": {
+              "valid_draws": 500,
+              "undefined_draws": 0,
+              "percentile_95": [
+                0.06748510936851823,
+                0.3997148463774709
+              ]
+            }
+          }
+        },
+        "logistic_minus_rule_f1": {
+          "valid_draws": 491,
+          "undefined_draws": 9,
+          "percentile_95": [
+            0.0,
+            0.33333333333333337
+          ]
+        }
+      }
+    }
+  },
+  "coefficients_unchanged": true
+}

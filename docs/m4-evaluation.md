@@ -37,4 +37,6 @@ The existing application dependencies remain in `backend/requirements.lock`; ML 
 
 ## Remaining D4 work
 
+Update, 11 October: the D4 software/evidence work below is now implemented. See [uncertainty and stress results](m4-robustness.md), including intervals that do not establish a reliable original-test F1 advantage and severe imbalance/sparse-data limitations. The following paragraph records the earlier D3 handoff scope.
+
 Repeated students and overlapping within-partition horizons make rows correlated. Student-group uncertainty intervals, separately seeded/shifted attendance evaluation, explicit imbalance stress tests and sparse-history reporting remain open. Sparse history and weekly labs are excluded under D1, not assigned invented scores. Test results must not be used to retune this run; future modeling experiments need a new held-out evaluation protocol. D5 artifact persistence/API and D6 risk UI follow evaluation work.
