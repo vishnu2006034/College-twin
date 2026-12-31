@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "model_version": "attendance-logistic-v1",
+  "algorithm": "standardized_logistic_regression",
+  "features": [
+    "attendance_rate",
+    "observed_sessions",
+    "consecutive_absences",
+    "attendance_trend",
+    "coverage"
+  ],
+  "policy": {
+    "version": "attendance_risk_v1",
+    "history_days": 28,
+    "horizon_days": 14,
+    "minimum_observations": 5,
+    "minimum_coverage": 0.8,
+    "minimum_label_sessions": 3,
+    "risk_threshold": 0.75
+  },
+  "training_edition_id": "c010297e-406b-5027-8e66-74f9092150df",
+  "training_edition_hash": "5df69b5836d0c8cc76bb566c1416e78935fd4253f0879ff4109692a77e0387d8",
+  "available_from": "2026-03-30T00:00:00+05:30",
+  "generator_version": "1.0.0",
+  "threshold": 0.35,
+  "medians": [
+    0.78125,
+    20.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "means": [
+    0.7569033840388018,
+    19.0,
+    0.3599537037037037,
+    -0.0005267581569664851,
+    1.0
+  ],
+  "scales": [
+    0.15995299707914346,
+    7.916228058025278,
+    0.7702921509769267,
+    0.14880713286824596,
+    1.0
+  ],
+  "coefficients": [
+    -1.071743671784023,
+    -0.05375575977659226,
+    -0.01311294756831493,
+    -0.045745397413392244,
+    0.0
+  ],
+  "intercept": -0.4344326538855268,
+  "dependency_versions": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "evaluation_report_sha256": "4084bd63df5715e661bfe1962e7503825b2539ac6aae0f36d5b0eb712c863af4"
+}

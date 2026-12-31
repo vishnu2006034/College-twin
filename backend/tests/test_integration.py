@@ -1,6 +1,7 @@
 import os
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -24,6 +25,97 @@ from app.schema import auth_session, edition, room, student, user
 pytestmark = pytest.mark.integration
 
 
+def test_risk_api_real_auth_cutoff_provenance_and_isolation(client, pg):
+    from app.risk_dataset import extract_examples
+    from app.risk_model import load_model, probability
+
+    dataset = generate(GeneratorConfig(students_per_section=1))
+    load_dataset(pg, dataset)
+    model, checksum = load_model()
+    examples = extract_examples(dataset)
+    selected = next(r for r in examples if r.cutoff == model.available_from
+                    and r.calculation.features is not None)
+    params = dict(edition_id=selected.edition_id, student_id=selected.student_id,
+                  offering_id=selected.offering_id, cutoff=selected.cutoff.isoformat())
+    assert client.get("/api/v1/risk/prediction", params=params).status_code == 401
+    assert client.get("/api/v1/risk/model").status_code == 401
+    assert client.get("/api/v1/risk/students", params={"edition_id": selected.edition_id}).status_code == 401
+    assert client.get("/api/v1/risk/offerings", params={"edition_id": selected.edition_id, "student_id": selected.student_id}).status_code == 401
+    for role in ("viewer", "planner"):
+        assert login(client, role).status_code == 200
+        response = client.get("/api/v1/risk/prediction", params=params)
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result["status"] == "eligible"
+        assert result["risk_probability"] == pytest.approx(probability(model, selected.calculation.features))
+        assert result["features"] == selected.calculation.features.model_dump(mode="json")
+        assert result["artifact_sha256"] == checksum
+        assert result["edition_hash"] == dataset["edition"]["logical_content_hash"]
+        assert "label" not in result
+        assert client.get("/api/v1/risk/model").json()["artifact_sha256"] == checksum
+        page = client.get("/api/v1/risk/students", params={"edition_id": selected.edition_id, "limit": 2}).json()
+        following = client.get("/api/v1/risk/students", params={"edition_id": selected.edition_id, "limit": 2, "offset": 2}).json()
+        assert page["total"] == 8 and len(page["items"]) == 2
+        assert not ({r["id"] for r in page["items"]} & {r["id"] for r in following["items"]})
+        courses = client.get("/api/v1/risk/offerings", params={"edition_id": selected.edition_id, "student_id": selected.student_id}).json()
+        assert courses["student_id"] == selected.student_id and len(courses["items"]) == 4
+        assert selected.offering_id in {r["id"] for r in courses["items"]}
+        assert client.get("/api/v1/risk/students", params={"edition_id": selected.edition_id, "limit": 101}).status_code == 422
+        assert client.get("/api/v1/risk/offerings", params={"edition_id": str(uuid4()), "student_id": selected.student_id}).status_code == 404
+    assert client.get("/api/v1/risk/prediction", params=params | {
+        "cutoff": "2026-01-05T00:00:00+05:30",
+    }).status_code == 422
+    assert client.get("/api/v1/risk/prediction", params=params | {
+        "cutoff": "2026-04-01T00:00:00",
+    }).status_code == 422
+    assert client.get("/api/v1/risk/prediction", params=params | {
+        "edition_id": str(uuid4()),
+    }).status_code == 404
+    other_student = next(r["id"] for r in dataset["tables"]["student"]
+                         if str(r["id"]) != selected.student_id)
+    assert client.get("/api/v1/risk/prediction", params=params | {
+        "student_id": str(other_student),
+    }).status_code == 404
+    lab = next(r for r in examples if r.cutoff == selected.cutoff
+               and r.student_id == selected.student_id and r.calculation.features is None)
+    result = client.get("/api/v1/risk/prediction", params=params | {
+        "offering_id": lab.offering_id,
+    }).json()
+    assert result["status"] == "insufficient_data"
+    assert result["risk_probability"] is None and result["at_risk"] is None
+    # Read-only prediction does not change immutable source fingerprint.
+    with pg.connect() as conn:
+        assert conn.scalar(select(edition.c.logical_content_hash).where(
+            edition.c.id == dataset["edition"]["id"],
+        )) == dataset["edition"]["logical_content_hash"]
+
+
+def test_risk_api_late_attendance_is_unknown(client, pg):
+    from app.risk_model import load_model
+
+    dataset = generate(GeneratorConfig(seed=44, students_per_section=1))
+    for row in dataset["tables"]["attendance"]:
+        row["recorded_at"] += timedelta(days=365)
+    dataset["edition"]["logical_content_hash"] = content_hash(dataset["tables"])
+    load_dataset(pg, dataset)
+    pupil = dataset["tables"]["student"][0]
+    offering = next(o for o in dataset["tables"]["course_offering"]
+                    if o["section_id"] == pupil["section_id"])
+    model, _ = load_model()
+    login(client, "viewer")
+    params = dict(edition_id=str(dataset["edition"]["id"]), student_id=str(pupil["id"]),
+                  offering_id=str(offering["id"]), cutoff=model.available_from.isoformat())
+    response = client.get("/api/v1/risk/prediction", params=params)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["status"] == "insufficient_data"
+    assert result["observed_sessions"] == 0 and result["expected_sessions"] > 0
+    assert result["risk_probability"] is None and result["history_coverage"] == 0
+    assert client.get("/api/v1/risk/prediction", params=params | {
+        "cutoff": "2027-01-01T00:00:00+05:30",
+    }).status_code == 422
+
+
 @pytest.fixture
 def pg(monkeypatch):
     url = os.environ.get("TEST_DATABASE_URL")
@@ -39,15 +131,20 @@ def pg(monkeypatch):
     monkeypatch.setattr(database, "engine", lambda: engine)
     monkeypatch.setenv("DATABASE_URL", url)
     monkeypatch.setenv("APP_ORIGIN", "http://testserver")
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
     settings.cache_clear()
-    command.upgrade(Config("alembic.ini"), "head")
-    yield engine
-    app.dependency_overrides.clear()
-    settings.cache_clear()
-    engine.dispose()
-    with admin.begin() as conn:
-        conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
-    admin.dispose()
+    try:
+        command.upgrade(Config("alembic.ini"), "head")
+        yield engine
+    finally:
+        app.dependency_overrides.clear()
+        settings.cache_clear()
+        engine.dispose()
+        try:
+            with admin.begin() as conn:
+                conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        finally:
+            admin.dispose()
 
 
 @pytest.fixture

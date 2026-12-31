@@ -27,6 +27,23 @@ def test_password_hash_verification():
     assert not verify_password(encoded, "wrong")
 
 
+def test_unavailable_risk_artifact_is_sanitized(monkeypatch):
+    from app import predictions
+    from app.auth import current_user
+
+    app.dependency_overrides[current_user] = lambda: {"role": "viewer"}
+
+    def broken():
+        raise ValueError("private filesystem path and internal diagnostic")
+
+    monkeypatch.setattr(predictions, "load_model", broken)
+    with TestClient(app) as client:
+        response = client.get("/api/v1/risk/model")
+        assert response.status_code == 503
+        assert response.json()["message"] == "Prediction model unavailable"
+        assert "private" not in response.text
+
+
 def test_unauthenticated_reads_and_origin_rejected_without_database_access():
     with TestClient(app) as client:
         result = client.get("/api/v1/datasets")
