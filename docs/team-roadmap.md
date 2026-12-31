@@ -136,7 +136,7 @@ The original baseline reserves weeks 1–3 for design and foundation. The table 
 - [ ] **E2 · A:** Verify keyboard navigation, narrow-screen layout, search, floor changes, loading/empty/error states and WebGL fallback.
 - [ ] **E3 · B:** Check viewer/planner permissions, origin/CSRF protection, session expiry, invalid inputs and dataset/model mismatches.
 - [ ] **E4 · All:** Run the required frontend, backend, PostgreSQL integration and end-to-end checks; save outputs tied to the tested revision.
-- [ ] **E5 · B/C:** Snapshot performance measured and recorded in [m2-performance.md](m2-performance.md); scenario timing recorded in [m3-performance.md](m3-performance.md). Prediction timing remains open. In-process API timing excludes network/browser rendering and true cold starts.
+- [x] **E5 · B/C:** Snapshot performance measured and recorded in [m2-performance.md](m2-performance.md); scenario timing recorded in [m3-performance.md](m3-performance.md). [Prediction timing](m5-prediction-timing.md) measured on the default synthetic edition. In-process API timing excludes network/browser rendering and true cold starts.
 - [ ] **E6 · A:** Measure campus interaction smoothness on the presentation laptop and reduce rendering cost if necessary.
 - [ ] **E7 · All:** Freeze a known-working demo edition and revision; rehearse database restore/startup and test a presentation backup video.
 
