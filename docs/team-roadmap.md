@@ -133,7 +133,7 @@ The original baseline reserves weeks 1–3 for design and foundation. The table 
 **Lead: A · Support: B/C · Target: weeks 9–10**
 
 - [ ] **E1 · A/B:** [Planner browser flow passed](m5-browser.md) with a disposable link. Login → campus room → conflict → clean midnight planning snapshot → closure → comparison → attendance risk. Repeat with approved demo links.
-- [ ] **E2 · A:** Verify keyboard navigation, narrow-screen layout, search, floor changes, loading/empty/error states and WebGL fallback.
+- [x] **E2 · A:** [Chrome checks passed](m5-browser.md) for keyboard navigation, narrow-screen layout, search, floor changes, loading/empty/error states and WebGL fallback.
 - [ ] **E3 · B:** Check viewer/planner permissions, origin/CSRF protection, session expiry, invalid inputs and dataset/model mismatches.
 - [ ] **E4 · All:** Run the required frontend, backend, PostgreSQL integration and end-to-end checks; save outputs tied to the tested revision.
 - [x] **E5 · B/C:** Snapshot performance measured and recorded in [m2-performance.md](m2-performance.md); scenario timing recorded in [m3-performance.md](m3-performance.md). [Prediction timing](m5-prediction-timing.md) measured on the default synthetic edition. In-process API timing excludes network/browser rendering and true cold starts.

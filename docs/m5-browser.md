@@ -24,4 +24,10 @@ $env:PYTHONPATH = (Get-Location).Path
 4. Close the room for its first hour of teaching. Inspect the three-stage comparison and verify one reassigned session.
 5. Calculate a classroom forecast and then a weekly lab forecast. Verify insufficient history removes the earlier probability. These forecasts are independent of the closure.
 
-Remaining acceptance includes approved demo links, viewer and recovery flows, keyboard and narrow-screen checks, prediction latency, 3D performance and presentation-machine rehearsal.
+## Viewer and narrow-screen extension
+
+PASS in Chrome at 390 × 844. After the planner workflow, the check signs out and disables WebGL2 on reload. A viewer searches for a missing room, then selects F1 using Tab and Enter, changes floors and opens an unmapped room with Space. Page width is checked before logout, after room selection and on saved results.
+
+The viewer opens the planner snapshot without creation controls. A forced network failure after the simulation loading message exercises the error path. Retrying restores the saved reassignment. ArrowRight scrolls the focused comparison table. Clearing cookies causes a real 401 on the next snapshot read and returns the user to sign-in with no visible comparison. Server-side expiry is covered separately by integration tests.
+
+This is Chromium coverage. Physical room approval and presentation-machine acceptance remain open.
